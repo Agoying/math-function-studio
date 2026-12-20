@@ -1,1 +1,9 @@
-# bootstrap
+# 本地测试、截图、诊断与构建日志
+tools/
+packaging/build/
+release/data/
+*.log
+
+# 依赖目录（本项目零运行时依赖，仅本地 UI 回归可能用到）
+node_modules/
+.playwright/

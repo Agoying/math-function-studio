@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>核心测试 · 函数实验室</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 36px 24px 60px; background: #f4f1e8; color: #14261e;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.6; }
+    main { max-width: 980px; margin: 0 auto; }
+    .eyebrow { font-size: 12px; letter-spacing: .18em; font-weight: 800; color: #b0451d; }
+    h1 { font-family: Georgia, "Songti SC", serif; font-size: 34px; margin: 6px 0 0; letter-spacing: -.03em; }
+    .summary { margin: 18px 0 8px; padding: 16px 20px; border-radius: 16px; background: #fffdf8;
+      border: 1px solid #dcd7c9; font-size: 18px; font-weight: 700; }
+    .summary[data-status="pass"] { background: #12372a; color: #f4f9ee; border-color: #12372a; }
+    .summary[data-status="fail"] { background: #8d2f1b; color: #fff7ef; border-color: #8d2f1b; }
+    .hint { color: #67736b; font-size: 13px; margin: 0 0 20px; }
+    h2 { font-size: 15px; margin: 26px 0 8px; color: #3e4c44; letter-spacing: .04em; }
+    pre { margin: 0; padding: 18px; border-radius: 14px; background: #fffdf8; border: 1px solid #dcd7c9;
+      font: 12.5px/1.65 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; word-break: break-word; }
+    .ok { color: #2b6b51; }
+    .bad { color: #a52a18; font-weight: 700; }
+    .failures pre { border-color: #d9a28e; background: #fff5ee; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">FUNCTION ATLAS / REGRESSION TEST</div>
+  <h1>核心引擎测试报告</h1>
+  <div class="summary" id="summary" data-status="pending">正在运行测试…</div>
+  <p class="hint">覆盖模型分类、表达式输出、数值求值、复合函数分层、错误输入、解析语义与 Unicode 输入。测试结果同时供 Node 与浏览器回归使用。</p>
+  <section class="failures" id="failures" hidden>
+    <h2>未通过断言</h2>
+    <pre id="failureList"></pre>
+  </section>
+  <section>
+    <h2>全部断言</h2>
+    <pre id="allResults"></pre>
+  </section>
+</main>
+<script src="../js/core.js?v=20261220b"></script>
+<script src="cases.js?v=20261220b"></script>
+<script src="run.js?v=20261220b"></script>
+<script>
+(function () {
+  const summary = document.getElementById('summary');
+  const allResults = document.getElementById('allResults');
+  const failureBox = document.getElementById('failures');
+  const failureList = document.getElementById('failureList');
+  try {
+    const report = window.MathCoreTestRunner.runMathCoreTests(window.MathCore, window.MathCoreCases);
+    window.__TEST_RESULT__ = {
+      total: report.total, passed: report.passed, failed: report.failed,
+      failures: report.failures
+    };
+    summary.dataset.status = report.failed ? 'fail' : 'pass';
+    summary.textContent = report.failed
+      ? `${report.passed} / ${report.total} 通过 · ${report.failed} 条断言未通过`
+      : `全部通过 · ${report.passed} / ${report.total} 条断言`;
+    document.title = `${report.failed ? 'FAIL' : 'PASS'} ${report.passed}/${report.total} · 核心测试`;
+    document.body.dataset.status = report.failed ? 'fail' : 'pass';
+
+    if (report.failed) {
+      failureBox.hidden = false;
+      failureList.textContent = report.failures.map((r) => `✗ [${r.scope}] ${r.name}\n    ${r.detail}`).join('\n');
+    }
+    const lines = [];
+    let lastScope = '';
+    for (const row of report.results) {
+      if (row.scope !== lastScope) { lines.push(''); lines.push(`── ${row.scope} ──`); lastScope = row.scope; }
+      lines.push(`${row.ok ? '✓' : '✗'} ${row.name}${row.ok ? '' : `\n    ${row.detail}`}`);
+    }
+    allResults.textContent = lines.join('\n').trim();
+  } catch (error) {
+    window.__TEST_RESULT__ = { total: 0, passed: 0, failed: 1, fatal: String(error && error.stack || error) };
+    summary.dataset.status = 'fail';
+    summary.textContent = '测试运行器异常：' + (error && error.message);
+    document.title = 'FAIL runner · 核心测试';
+    document.body.dataset.status = 'fail';
+    allResults.textContent = String(error && error.stack || error);
+  }
+})();
+</script>
+</body>
+</html>

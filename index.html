@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f1ea">
+  <meta name="description" content="函数实验室：输入解析式，自动识别一次、二次、幂、指数、对数、三角函数与复合函数模型并实时绘制图像；三角函数横轴采用弧度制并标注 π 的倍数。">
+  <title>函数实验室 · Function Atlas</title>
+  <link rel="stylesheet" href="styles.css?v=20261220b">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" id="brandHome" aria-label="函数实验室首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M7 28C12 28 12 11 20 11C28 11 27 27 33 27" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="20" cy="11" r="3" fill="#ee5b2f" stroke="#18231d" stroke-width="1.6"/>
+            <path d="M8 32H32" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".38"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>函数实验室</strong>
+          <small>FUNCTION ATLAS</small>
+        </span>
+      </a>
+
+      <div class="topbar-status" aria-live="polite">
+        <span class="pulse-dot"></span>
+        <span>输入即解析，图像实时更新</span>
+        <span class="status-sep"></span>
+        <span class="status-soft">浏览器本地运算</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="helpBtn" type="button">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5.5C4 4.67 4.67 4 5.5 4H14.5C15.33 4 16 4.67 16 5.5V12.5C16 13.33 15.33 14 14.5 14H9L5.5 16.5V14C4.67 14 4 13.33 4 12.5V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 8H13M7 10.6H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          语法速查
+        </button>
+        <button class="btn btn-dark" id="exportBtn" type="button" disabled>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3V12M10 12L6.5 8.5M10 12L13.5 8.5M4 15.5H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          导出 PNG
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-panel" aria-label="函数输入与模型分析">
+        <section class="formula-card" id="formulaCard">
+          <div class="formula-top">
+            <span class="kicker-light">输入解析式</span>
+            <span class="formula-hint-top">支持手写习惯</span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-prefix" aria-hidden="true">y =</span>
+            <input id="formulaInput" class="formula-input" type="text" value="x^2 + 2x + 1" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="函数解析式" placeholder="例如 x^2 + 2x + 1">
+            <button class="plot-btn" id="plotBtn" type="button" aria-label="绘制函数">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="formula-foot">
+            <span>隐式乘法：2x、2(x+1)、(x+1)(x−1)</span>
+            <span class="enter-key">Enter <b>↵</b></span>
+          </div>
+
+          <div class="error-box" id="errorBox" role="alert" hidden></div>
+
+          <div class="quick-row">
+            <span class="quick-label">试试</span>
+            <button class="quick-chip" type="button" data-expr="(x + 1)^2">(x+1)²</button>
+            <button class="quick-chip" type="button" data-expr="1 / x">1 / x</button>
+            <button class="quick-chip" type="button" data-expr="ln(x^2 + 1)">ln(x²+1)</button>
+            <button class="quick-chip" type="button" data-expr="sin(x)">sin(x)</button>
+          </div>
+        </section>
+
+        <section class="recognition-card" id="modelCard" data-kind="quadratic" aria-live="polite">
+          <div class="card-heading">
+            <div>
+              <span class="eyebrow">MODEL DETECTION</span>
+              <h2>结构识别</h2>
+            </div>
+            <span class="kind-badge" id="kindBadge">二次函数</span>
+          </div>
+
+          <div class="model-title-row">
+            <h3 id="modelTitle">二次函数模型</h3>
+            <span class="match-tag">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2L6.5 11.2L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              结构匹配
+            </span>
+          </div>
+          <div class="model-expression" id="modelExpression">y = x² + 2x + 1</div>
+          <div class="model-general" id="modelGeneral">y = ax² + bx + c （a ≠ 0）</div>
+
+          <div class="card-divider"></div>
+
+          <div class="analysis-block" id="paramsBlock">
+            <div class="section-label">模型参数</div>
+            <div class="params-grid" id="paramsGrid"></div>
+          </div>
+
+          <div class="analysis-block" id="formsBlock">
+            <div class="section-label">等价形式</div>
+            <div class="forms-list" id="formsList"></div>
+          </div>
+
+          <div class="analysis-block layers-block" id="layersBlock" hidden>
+            <div class="section-label">复合结构 <span>由外向内</span></div>
+            <div class="layers-list" id="layersList"></div>
+          </div>
+
+          <div class="analysis-block">
+            <div class="section-label">图像性质</div>
+            <dl class="properties-list" id="propertiesList"></dl>
+          </div>
+
+          <div class="summary-box">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.8L11.7 7.2L16.3 8.5L12.8 11.6L13.1 16.4L10 14.1L6.9 16.4L7.2 11.6L3.7 8.5L8.3 7.2L10 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <p id="summaryText">抛物线开口向上，顶点为 (−1, 0)，对称轴为 x = −1。</p>
+          </div>
+        </section>
+
+        <div class="local-note">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L16 5V9.3C16 13.1 13.5 16.3 10 17.5C6.5 16.3 4 13.1 4 9.3V5L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.3 10L9.2 11.9L12.8 8.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>本地离线工具 · 表达式解析、模型识别与绘图均在浏览器内完成</span>
+        </div>
+      </aside>
+
+      <section class="stage" aria-label="图像与模型图鉴">
+        <section class="plot-card" id="plotCard">
+          <div class="plot-head">
+            <div class="plot-legend">
+              <span class="legend-swatch" aria-hidden="true"></span>
+              <div class="plot-legend-text">
+                <div class="plot-formula" id="plotFormula">y = x² + 2x + 1</div>
+                <div class="plot-subtitle" id="plotSubtitle">二次函数模型 · 实时图像</div>
+              </div>
+            </div>
+            <div class="plot-toolbar" role="toolbar" aria-label="绘图工具">
+              <button class="icon-btn" id="zoomOutBtn" type="button" title="缩小" aria-label="缩小">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="icon-btn" id="zoomInBtn" type="button" title="放大" aria-label="放大">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="icon-btn" id="homeBtn" type="button" title="重置为推荐视图" aria-label="重置为推荐视图">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M4 9.2L10 4L16 9.2M5.7 8.3V15.3H14.3V8.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="toolbar-sep" aria-hidden="true"></span>
+              <button class="icon-btn is-on" id="pointsBtn" type="button" title="显示或隐藏关键点" aria-label="显示或隐藏关键点" aria-pressed="true">
+                <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3.2" fill="currentColor"/><circle cx="10" cy="10" r="6.6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg>
+              </button>
+              <button class="icon-btn is-on" id="gridBtn" type="button" title="显示或隐藏网格" aria-label="显示或隐藏网格" aria-pressed="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M4 4H16V16H4V4ZM4 8H16M4 12H16M8 4V16M12 4V16" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="icon-btn" id="fullscreenBtn" type="button" title="全屏查看" aria-label="全屏查看">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M4 8V4H8M12 4H16V8M16 12V16H12M8 16H4V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="plot-wrap" id="plotWrap">
+            <svg id="plotSvg" class="plot-svg" role="img" aria-label="函数图像"></svg>
+            <div class="plot-tooltip" id="plotTooltip" role="status"></div>
+            <div class="plot-tip" id="plotTip">滚轮缩放 · 拖动平移 · 双击放大</div>
+          </div>
+
+          <div class="plot-foot">
+            <div class="view-fields" aria-label="坐标范围">
+              <span class="view-label">视图</span>
+              <label>x ∈ [<input id="xMinInput" inputmode="decimal" autocomplete="off" aria-label="x 最小值">, <input id="xMaxInput" inputmode="decimal" autocomplete="off" aria-label="x 最大值">]</label>
+              <label>y ∈ [<input id="yMinInput" inputmode="decimal" autocomplete="off" aria-label="y 最小值">, <input id="yMaxInput" inputmode="decimal" autocomplete="off" aria-label="y 最大值">]</label>
+              <button class="apply-btn" id="applyViewBtn" type="button">应用</button>
+            </div>
+            <div class="plot-meta" id="curveInfo">自适应采样</div>
+          </div>
+        </section>
+
+        <section class="atlas" aria-label="模型图鉴">
+          <div class="atlas-head">
+            <div>
+              <span class="eyebrow">MODEL ATLAS</span>
+              <h2>模型图鉴 <small>点击卡片，载入对应示例</small></h2>
+            </div>
+            <div class="atlas-note">七种结构 · 逐层识别</div>
+          </div>
+          <div class="atlas-grid" id="atlasGrid"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-head">
+      <div>
+        <span class="eyebrow">SYNTAX &amp; MODELS</span>
+        <h2 id="helpTitle">语法速查</h2>
+      </div>
+      <button class="icon-btn" id="helpCloseBtn" type="button" aria-label="关闭语法速查">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <section>
+        <h3>写法</h3>
+        <div class="syntax-grid">
+          <div><code>y = x^2 + 2x + 1</code><span>幂用 ^，可写 x²</span></div>
+          <div><code>2x · 2(x+1) · (x+1)(x−1)</code><span>隐式乘法</span></div>
+          <div><code>sin(x) · cos(x) · tan(x) · cot(x) · sec(x) · csc(x)</code><span>三角函数，括号照写；角变量按弧度制</span></div>
+          <div><code>ln(x) · log(x) · log_2(x)</code><span>ln 为自然对数，log / log₁₀ 以 10 为底</span></div>
+          <div><code>log(2, x) · log(底数, 真数)</code><span>显式指定底数</span></div>
+          <div><code>√x · sqrt(x) · e^x · exp(x)</code><span>根式与指数，e 为自然常数</span></div>
+        </div>
+      </section>
+      <section>
+        <h3>模型识别顺序</h3>
+        <ol class="rule-list">
+          <li><b>一次 / 二次：</b>先做多项式展开，所以 <code>(x+1)²</code>、<code>2(x−1)(x+3)</code> 也能识别。</li>
+          <li><b>幂函数：</b>识别单项式 <code>a·x^α</code>，包括 <code>1/x</code>、<code>√x</code>、<code>x^(2/3)</code>。</li>
+          <li><b>指数 / 对数：</b>允许常数倍、平移与一次内层，如 <code>2·3^(2x)+1</code>、<code>ln(2x+1)</code>。</li>
+          <li><b>三角：</b>识别 <code>y = A·f(ωx+φ)+C</code>（f 为 sin / cos / tan / cot / sec / csc），显示振幅、周期、相位与渐近线；横轴采用弧度制并优先标出 <code>π/2、π、3π/2、2π</code> 等刻度。</li>
+          <li><b>复合函数：</b>若外层是幂、指数、对数、三角、反三角、双曲、绝对值等，而内层不是一次式，则拆成「外层 → 内层」链；可继续嵌套。含三角函数的复合函数同样使用弧度制横轴。</li>
+          <li><b>混合函数：</b>如 <code>sin(x)+x</code>、<code>2^x+3^x</code> 不属于单一链式复合，会如实标注并照常绘图。</li>
+        </ol>
+      </section>
+      <section class="dialog-tip">
+        <b>约定：</b><code>1/2x</code> 读作 <code>(1/2)·x</code>；<code>√x²</code> 读作 <code>√(x²)</code>；<code>a^b^c</code> 右结合。函数名后需要括号，<code>sin(x)</code> 是有效写法；三角函数的自变量一律按弧度解释（π ≈ 3.14159 rad），例如 <code>sin(π/2) = 1</code>，而不是 90°。
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/core.js?v=20261220d"></script>
+  <script src="js/plot.js?v=20261220d"></script>
+  <script src="js/app.js?v=20261220d"></script>
+</body>
+</html>
