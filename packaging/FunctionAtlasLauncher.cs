@@ -12,7 +12,7 @@ namespace FunctionAtlas
 {
     internal static class Program
     {
-        private const string Version = "1.0.0";
+        private const string Version = "1.0.1";
         private static readonly string[] WebFiles = { "index.html", "styles.css", "js/core.js", "js/plot.js", "js/app.js" };
 
         [STAThread]

@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-1. 双击打开 `index.html`，或运行 `release/FunctionAtlas-1.0.0.exe` / 安装 `release/FunctionAtlas-Setup-1.0.0.exe`（已在本机 Microsoft Edge / Chromium 上实际验证）。
+1. 双击打开 `index.html`，或运行 `release/FunctionAtlas-1.0.1.exe` / 安装 `release/FunctionAtlas-Setup-1.0.1.exe`（已在含空格的安装路径下实测安装、快捷方式启动与卸载）。
 2. 在左上角输入框中输入函数，例如 `y=x^2+2x+1`，按 Enter 或点击橙色箭头。
 3. 左侧卡片显示识别出的模型与性质，右侧更新图像；输入框支持公式实时解析。
 4. 点击底部“模型图鉴”卡片可一键载入一次、二次、幂、指数、对数、三角、复合函数七类示例。
@@ -19,22 +19,24 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `FunctionAtlas-1.0.0.exe` | **单文件便携版**。网页资源全部内嵌在 EXE 中，首次运行释放到 `%LOCALAPPDATA%\FunctionAtlas\web-1.0.0`，随后以 Edge/Chrome 的 `--app` 模式打开独立窗口；找不到 Chromium 浏览器时回退到默认浏览器。若 `LocalAppData` 不可写，会依次回退到 EXE 同级的 `data\FunctionAtlas`（U 盘便携）和 `%TEMP%\FunctionAtlas`；也可用环境变量 `FA_DATA_ROOT` 显式指定数据目录。 |
-| `FunctionAtlas-Setup-1.0.0.exe` | **Windows 安装包**（IExpress 自解压）。安装到 `%LOCALAPPDATA%\Programs\FunctionAtlas`，创建桌面与开始菜单快捷方式，并登记“应用和功能”卸载项；卸载入口为同目录 `uninstall.ps1`。 |
-| `FunctionAtlas-1.0.0.html` | **单文件网页版**。CSS 与 JS 全部内联，适合直接分享或离线保存。 |
+| `FunctionAtlas-1.0.1.exe` | **单文件便携版**。网页资源全部内嵌在 EXE 中，首次运行释放到 `%LOCALAPPDATA%\FunctionAtlas\web-1.0.1`，随后以 Edge/Chrome 的 `--app` 模式打开独立窗口；找不到 Chromium 浏览器时回退到默认浏览器。若 `LocalAppData` 不可写，会依次回退到 EXE 同级的 `data\FunctionAtlas`（U 盘便携）和 `%TEMP%\FunctionAtlas`；也可用环境变量 `FA_DATA_ROOT` 显式指定数据目录。 |
+| `FunctionAtlas-Setup-1.0.1.exe` | **Windows 安装包**（自包含 C# 安装程序，不依赖 IExpress）。双击后安装到 `%LOCALAPPDATA%\Programs\FunctionAtlas`，创建桌面与开始菜单快捷方式，登记“应用和功能”卸载项并自动启动应用；支持从含空格的路径运行。 |
+| `FunctionAtlas-1.0.1.html` | **单文件网页版**。CSS 与 JS 全部内联，适合直接分享或离线保存。 |
 
-重新构建（需要 Windows 自带 .NET Framework 4 的 `csc.exe` 与 `iexpress.exe`，无需安装任何 npm 包）：
+重新构建（需要 Windows 自带 .NET Framework 4 的 `csc.exe`，无需安装任何 npm 包）：
 
 ```bat
 node packaging\build.js
 ```
 
-构建脚本会依次生成图标、编译便携 EXE、校验内嵌资源、生成单文件 HTML、封装 IExpress 安装包，并自动执行一次**隔离目录静默安装自检**；日志写入 `tools/build.log`。安装包未做商业代码签名，Windows SmartScreen 可能提示“未知发布者”，选择“更多信息 → 仍要运行”即可。
+构建脚本会依次生成图标、编译便携 EXE、校验内嵌资源、生成单文件 HTML、编译自包含 C# 安装程序，并自动执行一次**含空格路径的隔离目录静默安装自检**；日志写入 `tools/build.log`。安装包未做商业代码签名，Windows SmartScreen 可能提示“未知发布者”，选择“更多信息 → 仍要运行”即可。
+
+> v1.0.1 修复：v1.0.0 使用 IExpress 自解压安装包，在路径含空格（如本项目 `VS Code` 目录）时会挂起。v1.0.1 改用纯 .NET C# 安装程序，已在带中文和空格的临时目录完成实测安装、快捷方式启动与完整卸载。
 
 静默安装（供脚本或企业分发使用）：
 
 ```bat
-FunctionAtlas-Setup-1.0.0.exe /Q
+FunctionAtlas-Setup-1.0.1.exe /Q
 ```
 
 设置环境变量 `FA_INSTALL_ROOT` 可把程序装到自定义目录（用于自检，不创建快捷方式和注册表项）。
@@ -185,13 +187,14 @@ math-function-studio/
 │   └── test.html           浏览器测试报告
 ├── packaging/
 │   ├── FunctionAtlasLauncher.cs  便携 EXE 启动器（内嵌网页资源，--app 模式打开）
-│   ├── install.cmd / post-install.ps1 / uninstall.ps1  安装、快捷方式、卸载逻辑
+│   ├── FunctionAtlasSetup.cs     自包含 Windows 安装程序（解包、快捷方式、卸载登记、启动）
+│   ├── uninstall.ps1       卸载脚本（清理快捷方式、注册表、缓存与安装目录）
 │   ├── make-icon.js        生成 256×256 应用图标（纯 Node，无依赖）
 │   └── build.js            一键构建便携 EXE、单文件 HTML、安装包并自检
 ├── release/
-│   ├── FunctionAtlas-1.0.0.exe          单文件便携版
-│   ├── FunctionAtlas-1.0.0.html         单文件网页版
-│   └── FunctionAtlas-Setup-1.0.0.exe    Windows 安装包
+│   ├── FunctionAtlas-1.0.1.exe          单文件便携版
+│   ├── FunctionAtlas-1.0.1.html         单文件网页版
+│   └── FunctionAtlas-Setup-1.0.1.exe    Windows 安装包
 ├── tools/                  构建 / 测试辅助入口与日志（日志不入库）
 └── README.md
 ```
